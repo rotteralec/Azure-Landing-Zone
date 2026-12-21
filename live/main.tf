@@ -19,6 +19,14 @@ locals {
   }
 }
 
+module "policy" {
+  source = "../modules/policy"
+
+  resource_group_id = data.azurerm_resource_group.this.id
+  allowed_locations = [local.location]
+  required_tag      = "environment"
+}
+
 module "network" {
   source = "../modules/network"
 
