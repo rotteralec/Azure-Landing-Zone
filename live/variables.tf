@@ -27,3 +27,10 @@ variable "spokes" {
     address_space = string
     subnets       = map(string)
   }))
+
+
+variable "log_daily_quota_gb" {
+  description = "Daily Log Analytics ingestion cap in GB, to limit cost."
+  type        = number
+  default     = 1
+}

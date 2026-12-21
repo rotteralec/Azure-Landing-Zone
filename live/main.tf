@@ -26,3 +26,16 @@ module "network" {
   spokes              = var.spokes
   tags                = local.tags
 }
+
+resource "azurerm_log_analytics_workspace" "this" {
+  name                = "log-${local.name}"
+  resource_group_name = data.azurerm_resource_group.this.name
+  location            = local.location
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = var.log_daily_quota_gb
+  tags                = local.tags
+
+  # Entra auth only. The workspace keys still land in state, but they are useless.
+  local_authentication_enabled = false
+}
