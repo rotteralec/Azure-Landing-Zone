@@ -39,3 +39,19 @@ resource "azurerm_log_analytics_workspace" "this" {
   # Entra auth only. The workspace keys still land in state, but they are useless.
   local_authentication_enabled = false
 }
+
+# The zone is shared, so it lives here instead of inside the Key Vault module.
+resource "azurerm_private_dns_zone" "key_vault" {
+  name                = "privatelink.vaultcore.azure.net"
+  resource_group_name = data.azurerm_resource_group.this.name
+  tags                = local.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "key_vault" {
+  for_each = module.network.vnet_ids
+
+  name                = "link-${each.key}"
+  private_dns_zone_id = azurerm_private_dns_zone.key_vault.id
+  virtual_network_id  = each.value
+  tags                = local.tags
+}
