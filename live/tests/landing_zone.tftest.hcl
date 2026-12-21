@@ -66,3 +66,23 @@ run "network_is_fully_peered_and_filtered" {
     error_message = "Every subnet needs a network security group."
   }
 }
+
+run "prod_requires_purge_protection" {
+  command = plan
+
+  variables {
+    environment                = "prod"
+    key_vault_purge_protection = false
+
+    hub = {
+      address_space = "10.0.0.0/24"
+      subnets = {
+        private-endpoints = "10.0.0.0/26"
+      }
+    }
+
+    spokes = {}
+  }
+
+  expect_failures = [var.key_vault_purge_protection]
+}

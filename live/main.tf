@@ -9,6 +9,9 @@ locals {
   name     = "lz-${var.environment}"
   location = data.azurerm_resource_group.this.location
 
+  # Key Vault names are globally unique. Hashing the group ID keeps it stable.
+  unique = substr(sha256(lower(data.azurerm_resource_group.this.id)), 0, 8)
+
   tags = {
     environment = var.environment
     managed_by  = "terraform"
@@ -54,4 +57,18 @@ resource "azurerm_private_dns_zone_virtual_network_link" "key_vault" {
   private_dns_zone_id = azurerm_private_dns_zone.key_vault.id
   virtual_network_id  = each.value
   tags                = local.tags
+}
+
+module "key_vault" {
+  source = "../modules/key-vault"
+
+  name                       = "kv-${local.name}-${local.unique}"
+  resource_group_name        = data.azurerm_resource_group.this.name
+  location                   = local.location
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  purge_protection_enabled   = var.key_vault_purge_protection
+  subnet_id                  = module.network.hub_subnet_ids["private-endpoints"]
+  private_dns_zone_id        = azurerm_private_dns_zone.key_vault.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+  tags                       = local.tags
 }
