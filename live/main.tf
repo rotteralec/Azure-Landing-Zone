@@ -1,0 +1,28 @@
+data "azurerm_client_config" "current" {}
+
+# Created by bootstrap. The pipeline only has rights inside this group.
+data "azurerm_resource_group" "this" {
+  name = "rg-lz-${var.environment}"
+}
+
+locals {
+  name     = "lz-${var.environment}"
+  location = data.azurerm_resource_group.this.location
+
+  tags = {
+    environment = var.environment
+    managed_by  = "terraform"
+    project     = "azure-landing-zone"
+  }
+}
+
+module "network" {
+  source = "../modules/network"
+
+  name                = local.name
+  resource_group_name = data.azurerm_resource_group.this.name
+  location            = local.location
+  hub                 = var.hub
+  spokes              = var.spokes
+  tags                = local.tags
+}
